@@ -1,585 +1,439 @@
-<?php
-/**
- * Plugin Name: Enhanced Events Calendar Display
- * Plugin URI: https://example.com/enhanced-events-display
- * Description: Beautiful display options for The Events Calendar plugin with multiple layouts and shortcodes
- * Version: 1.0.1
- * Author: Your Name
- * License: GPL v2 or later
- * Text Domain: enhanced-events-display
- * Requires Plugins: the-events-calendar
- */
-
-// Prevent direct access
-if (!defined('ABSPATH')) {
-    exit;
+.enhanced-events-display {
+    margin: 30px 0;
 }
 
-class EnhancedEventsDisplay {
-    
-    public function __construct() {
-        add_action('admin_init', array($this, 'check_events_calendar'));
-        add_shortcode('enhanced_events', array($this, 'events_shortcode'));
-        add_action('wp_enqueue_scripts', array($this, 'enqueue_styles'));
-        add_action('admin_menu', array($this, 'add_admin_menu'));
-    }
-    
-    public function check_events_calendar() {
-        if (!class_exists('Tribe__Events__Main')) {
-            add_action('admin_notices', array($this, 'events_calendar_notice'));
-        }
-    }
-    
-    public function events_calendar_notice() {
-        ?>
-        <div class="notice notice-error">
-            <p><strong>Enhanced Events Calendar Display</strong> requires <strong>The Events Calendar</strong> plugin to be installed and activated.</p>
-        </div>
-        <?php
-    }
-    
-    public function enqueue_styles() {
-        wp_enqueue_style('enhanced-events-display', plugin_dir_url(__FILE__) . 'styles.css', array(), '1.0.1');
-    }
-    
-    public function add_admin_menu() {
-        add_submenu_page(
-            'edit.php?post_type=tribe_events',
-            'Enhanced Display Shortcodes',
-            'Display Shortcodes',
-            'manage_options',
-            'enhanced-events-shortcodes',
-            array($this, 'shortcodes_page')
-        );
-    }
-    
-    public function shortcodes_page() {
-        ?>
-        <div class="wrap">
-            <h1>Enhanced Events Display - Shortcode Guide</h1>
-            
-            <div style="background: white; padding: 20px; margin: 20px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-                <h2>📋 Basic Usage</h2>
-                <p>Copy and paste any of these shortcodes into your pages or posts:</p>
-                
-                <div style="background: #f5f5f5; padding: 15px; border-radius: 5px; margin: 15px 0;">
-                    <code>[enhanced_events]</code>
-                    <p style="margin: 10px 0 0; color: #666;">Default grid view with all options enabled</p>
-                </div>
-            </div>
-            
-            <div style="background: white; padding: 20px; margin: 20px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-                <h2>🎨 View Styles</h2>
-                
-                <h3>Grid View (Default)</h3>
-                <div style="background: #f5f5f5; padding: 15px; border-radius: 5px; margin: 10px 0;">
-                    <code>[enhanced_events view="grid"]</code>
-                    <p style="margin: 10px 0 0; color: #666;">Modern card grid layout with images</p>
-                </div>
-                
-                <h3>Card View</h3>
-                <div style="background: #f5f5f5; padding: 15px; border-radius: 5px; margin: 10px 0;">
-                    <code>[enhanced_events view="card"]</code>
-                    <p style="margin: 10px 0 0; color: #666;">Premium card design with hover effects and cost badges</p>
-                </div>
-                
-                <h3>List View</h3>
-                <div style="background: #f5f5f5; padding: 15px; border-radius: 5px; margin: 10px 0;">
-                    <code>[enhanced_events view="list"]</code>
-                    <p style="margin: 10px 0 0; color: #666;">Horizontal list with small thumbnails</p>
-                </div>
-                
-                <h3>Minimal View</h3>
-                <div style="background: #f5f5f5; padding: 15px; border-radius: 5px; margin: 10px 0;">
-                    <code>[enhanced_events view="minimal"]</code>
-                    <p style="margin: 10px 0 0; color: #666;">Compact, simple list (perfect for sidebars)</p>
-                </div>
-                
-                <h3>Calendar View</h3>
-                <div style="background: #f5f5f5; padding: 15px; border-radius: 5px; margin: 10px 0;">
-                    <code>[enhanced_events view="calendar"]</code>
-                    <p style="margin: 10px 0 0; color: #666;">Monthly calendar grid like Google Calendar</p>
-                </div>
-            </div>
-            
-            <div style="background: white; padding: 20px; margin: 20px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-                <h2>⚙️ All Parameters</h2>
-                
-                <table class="wp-list-table widefat fixed striped">
-                    <thead>
-                        <tr>
-                            <th style="width: 20%;">Parameter</th>
-                            <th style="width: 30%;">Options</th>
-                            <th style="width: 15%;">Default</th>
-                            <th>Description</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><strong>view</strong></td>
-                            <td>grid, card, list, minimal, calendar</td>
-                            <td>grid</td>
-                            <td>Choose the display layout style</td>
-                        </tr>
-                        <tr>
-                            <td><strong>limit</strong></td>
-                            <td>Any number</td>
-                            <td>10</td>
-                            <td>Number of events to display</td>
-                        </tr>
-                        <tr>
-                            <td><strong>category</strong></td>
-                            <td>Category slug(s)</td>
-                            <td>-</td>
-                            <td>Filter by event category (comma-separated for multiple)</td>
-                        </tr>
-                        <tr>
-                            <td><strong>order</strong></td>
-                            <td>ASC, DESC</td>
-                            <td>ASC</td>
-                            <td>Sort order (ascending or descending by date)</td>
-                        </tr>
-                        <tr>
-                            <td><strong>show_image</strong></td>
-                            <td>yes, no</td>
-                            <td>yes</td>
-                            <td>Show/hide featured images</td>
-                        </tr>
-                        <tr>
-                            <td><strong>show_excerpt</strong></td>
-                            <td>yes, no</td>
-                            <td>yes</td>
-                            <td>Show/hide event excerpts</td>
-                        </tr>
-                        <tr>
-                            <td><strong>show_venue</strong></td>
-                            <td>yes, no</td>
-                            <td>yes</td>
-                            <td>Show/hide venue information</td>
-                        </tr>
-                        <tr>
-                            <td><strong>show_time</strong></td>
-                            <td>yes, no</td>
-                            <td>yes</td>
-                            <td>Show/hide event time</td>
-                        </tr>
-                        <tr>
-                            <td><strong>past</strong></td>
-                            <td>yes, no</td>
-                            <td>no</td>
-                            <td>Include past events</td>
-                        </tr>
-                        <tr>
-                            <td><strong>month</strong></td>
-                            <td>YYYY-MM format</td>
-                            <td>Current month</td>
-                            <td>Month to display for calendar view (e.g., 2024-12)</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-            
-            <div style="background: white; padding: 20px; margin: 20px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-                <h2>💡 Example Shortcodes</h2>
-                
-                <h3>Show 6 events in card view</h3>
-                <div style="background: #f5f5f5; padding: 15px; border-radius: 5px; margin: 10px 0;">
-                    <code>[enhanced_events limit="6" view="card"]</code>
-                </div>
-                
-                <h3>List view without excerpts</h3>
-                <div style="background: #f5f5f5; padding: 15px; border-radius: 5px; margin: 10px 0;">
-                    <code>[enhanced_events view="list" show_excerpt="no"]</code>
-                </div>
-                
-                <h3>Show only "workshops" category events</h3>
-                <div style="background: #f5f5f5; padding: 15px; border-radius: 5px; margin: 10px 0;">
-                    <code>[enhanced_events category="workshops"]</code>
-                </div>
-                
-                <h3>Minimal sidebar widget (3 events, no images)</h3>
-                <div style="background: #f5f5f5; padding: 15px; border-radius: 5px; margin: 10px 0;">
-                    <code>[enhanced_events view="minimal" limit="3" show_image="no"]</code>
-                </div>
-                
-                <h3>Show multiple categories</h3>
-                <div style="background: #f5f5f5; padding: 15px; border-radius: 5px; margin: 10px 0;">
-                    <code>[enhanced_events category="workshops,conferences,meetups"]</code>
-                </div>
-                
-                <h3>Show past events in descending order</h3>
-                <div style="background: #f5f5f5; padding: 15px; border-radius: 5px; margin: 10px 0;">
-                    <code>[enhanced_events past="yes" order="DESC" limit="12"]</code>
-                </div>
-                
-                <h3>Calendar view for current month</h3>
-                <div style="background: #f5f5f5; padding: 15px; border-radius: 5px; margin: 10px 0;">
-                    <code>[enhanced_events view="calendar"]</code>
-                </div>
-                
-                <h3>Calendar view for specific month</h3>
-                <div style="background: #f5f5f5; padding: 15px; border-radius: 5px; margin: 10px 0;">
-                    <code>[enhanced_events view="calendar" month="2025-01"]</code>
-                </div>
-            </div>
-            
-            <div style="background: #e7f3ff; padding: 20px; margin: 20px 0; border-radius: 8px; border-left: 4px solid #2271b1;">
-                <h3>💡 Pro Tips</h3>
-                <ul style="margin: 10px 0;">
-                    <li>Use <strong>view="minimal"</strong> in sidebars for a clean look</li>
-                    <li>Use <strong>view="card"</strong> for landing pages - it has the most visual impact</li>
-                    <li>Use <strong>view="calendar"</strong> to show a monthly overview</li>
-                    <li>Combine parameters: <code>[enhanced_events view="grid" limit="6" show_excerpt="no"]</code></li>
-                    <li>Find your category slugs in Events → Event Categories in the admin menu</li>
-                </ul>
-            </div>
-        </div>
-        
-        <style>
-            .wrap code {
-                background: #2271b1;
-                color: white;
-                padding: 8px 12px;
-                border-radius: 4px;
-                font-size: 14px;
-                display: inline-block;
-            }
-            .wrap h2 {
-                margin-top: 0;
-                color: #1d2327;
-            }
-            .wrap h3 {
-                color: #2c3338;
-                margin-top: 20px;
-            }
-        </style>
-        <?php
-    }
-    
-    public function events_shortcode($atts) {
-        if (!class_exists('Tribe__Events__Main')) {
-            return '<p>Please install and activate The Events Calendar plugin.</p>';
-        }
-        
-        $atts = shortcode_atts(array(
-            'limit' => 10,
-            'category' => '',
-            'venue' => '',
-            'organizer' => '',
-            'view' => 'grid',
-            'order' => 'ASC',
-            'show_image' => 'yes',
-            'show_excerpt' => 'yes',
-            'show_venue' => 'yes',
-            'show_time' => 'yes',
-            'past' => 'no',
-            'month' => isset($_GET['month']) ? sanitize_text_field($_GET['month']) : date('Y-m')
-        ), $atts);
-        
-        $args = array(
-            'post_type' => 'tribe_events',
-            'posts_per_page' => -1,
-            'orderby' => 'event_date',
-            'order' => strtoupper($atts['order']),
-        );
-        
-        if ($atts['view'] === 'calendar') {
-            $month_start = date('Y-m-01 00:00:00', strtotime($atts['month']));
-            $month_end = date('Y-m-t 23:59:59', strtotime($atts['month']));
-            
-            $args['meta_query'] = array(
-                'relation' => 'OR',
-                array(
-                    'key' => '_EventStartDate',
-                    'value' => array($month_start, $month_end),
-                    'compare' => 'BETWEEN',
-                    'type' => 'DATETIME'
-                ),
-                array(
-                    'key' => '_EventEndDate',
-                    'value' => array($month_start, $month_end),
-                    'compare' => 'BETWEEN',
-                    'type' => 'DATETIME'
-                )
-            );
-        } else {
-            $args['posts_per_page'] = intval($atts['limit']);
-            
-            if ($atts['past'] === 'no') {
-                $args['meta_query'] = array(
-                    array(
-                        'key' => '_EventStartDate',
-                        'value' => date('Y-m-d H:i:s'),
-                        'compare' => '>=',
-                        'type' => 'DATETIME'
-                    )
-                );
-            }
-        }
-        
-        if (!empty($atts['category'])) {
-            $args['tax_query'] = array(
-                array(
-                    'taxonomy' => 'tribe_events_cat',
-                    'field' => 'slug',
-                    'terms' => explode(',', $atts['category'])
-                )
-            );
-        }
-        
-        $events = new WP_Query($args);
-        
-        // For calendar view, always show the calendar even if no events
-        if ($atts['view'] === 'calendar') {
-            $output = $this->render_events($events, $atts);
-        } else {
-            if (!$events->have_posts()) {
-                return '<p class="no-events">No events found.</p>';
-            }
-            $output = $this->render_events($events, $atts);
-        }
-        
-        wp_reset_postdata();
-        
-        return $output;
-    }
-    
-    private function render_events($events, $atts) {
-        if ($atts['view'] === 'calendar') {
-            return $this->render_calendar_view($events, $atts);
-        }
-        
-        $view_class = 'eed-view-' . esc_attr($atts['view']);
-        $output = '<div class="enhanced-events-display ' . $view_class . '">';
-        
-        while ($events->have_posts()) {
-            $events->the_post();
-            $event_id = get_the_ID();
-            
-            $start_date = tribe_get_start_date($event_id, false, 'M j, Y');
-            $start_time = tribe_get_start_date($event_id, false, 'g:i A');
-            $end_date = tribe_get_end_date($event_id, false, 'M j, Y');
-            $venue_name = tribe_get_venue($event_id);
-            $venue_address = tribe_get_address($event_id);
-            $venue_city = tribe_get_city($event_id);
-            $event_url = tribe_get_event_link($event_id);
-            $cost = tribe_get_cost($event_id, true);
-            
-            switch ($atts['view']) {
-                case 'list':
-                    $output .= $this->render_list_view($event_id, $start_date, $start_time, $venue_name, $atts);
-                    break;
-                case 'minimal':
-                    $output .= $this->render_minimal_view($event_id, $start_date, $start_time, $venue_name, $atts);
-                    break;
-                case 'card':
-                    $output .= $this->render_card_view($event_id, $start_date, $start_time, $venue_name, $venue_city, $cost, $atts);
-                    break;
-                default:
-                    $output .= $this->render_grid_view($event_id, $start_date, $start_time, $venue_name, $atts);
-            }
-        }
-        
-        $output .= '</div>';
-        return $output;
-    }
-    
-    private function render_grid_view($id, $date, $time, $venue, $atts) {
-        $html = '<div class="eed-event-grid">';
-        
-        if ($atts['show_image'] === 'yes' && has_post_thumbnail()) {
-            $html .= '<div class="eed-thumbnail">';
-            $html .= '<a href="' . get_permalink() . '">' . get_the_post_thumbnail($id, 'medium') . '</a>';
-            $html .= '</div>';
-        }
-        
-        $html .= '<div class="eed-content">';
-        $html .= '<div class="eed-date-badge">' . esc_html($date) . '</div>';
-        $html .= '<h3 class="eed-title"><a href="' . get_permalink() . '">' . get_the_title() . '</a></h3>';
-        
-        if ($atts['show_time'] === 'yes') {
-            $html .= '<div class="eed-time">🕐 ' . esc_html($time) . '</div>';
-        }
-        
-        if ($atts['show_venue'] === 'yes' && $venue) {
-            $html .= '<div class="eed-venue">📍 ' . esc_html($venue) . '</div>';
-        }
-        
-        if ($atts['show_excerpt'] === 'yes') {
-            $html .= '<div class="eed-excerpt">' . wp_trim_words(get_the_excerpt(), 15) . '</div>';
-        }
-        
-        $html .= '<a href="' . get_permalink() . '" class="eed-button">View Event</a>';
-        $html .= '</div></div>';
-        
-        return $html;
-    }
-    
-    private function render_list_view($id, $date, $time, $venue, $atts) {
-        $html = '<div class="eed-event-list">';
-        
-        if ($atts['show_image'] === 'yes' && has_post_thumbnail()) {
-            $html .= '<div class="eed-list-thumbnail">';
-            $html .= '<a href="' . get_permalink() . '">' . get_the_post_thumbnail($id, 'thumbnail') . '</a>';
-            $html .= '</div>';
-        }
-        
-        $html .= '<div class="eed-list-content">';
-        $html .= '<h3 class="eed-title"><a href="' . get_permalink() . '">' . get_the_title() . '</a></h3>';
-        
-        $html .= '<div class="eed-meta">';
-        $html .= '<span class="eed-date">' . esc_html($date) . '</span>';
-        
-        if ($atts['show_time'] === 'yes') {
-            $html .= ' <span class="eed-time">at ' . esc_html($time) . '</span>';
-        }
-        
-        if ($atts['show_venue'] === 'yes' && $venue) {
-            $html .= ' <span class="eed-venue">• ' . esc_html($venue) . '</span>';
-        }
-        $html .= '</div>';
-        
-        if ($atts['show_excerpt'] === 'yes') {
-            $html .= '<div class="eed-excerpt">' . wp_trim_words(get_the_excerpt(), 20) . '</div>';
-        }
-        
-        $html .= '</div></div>';
-        
-        return $html;
-    }
-    
-    private function render_minimal_view($id, $date, $time, $venue, $atts) {
-        $html = '<div class="eed-event-minimal">';
-        $html .= '<a href="' . get_permalink() . '" class="eed-minimal-link">';
-        $html .= '<span class="eed-minimal-date">' . esc_html($date) . '</span>';
-        $html .= '<span class="eed-minimal-title">' . get_the_title() . '</span>';
-        
-        if ($atts['show_venue'] === 'yes' && $venue) {
-            $html .= '<span class="eed-minimal-venue">' . esc_html($venue) . '</span>';
-        }
-        
-        $html .= '</a></div>';
-        
-        return $html;
-    }
-    
-    private function render_card_view($id, $date, $time, $venue, $city, $cost, $atts) {
-        $html = '<div class="eed-event-card">';
-        
-        if ($atts['show_image'] === 'yes' && has_post_thumbnail()) {
-            $html .= '<div class="eed-card-image">';
-            $html .= '<a href="' . get_permalink() . '">' . get_the_post_thumbnail($id, 'large') . '</a>';
-            
-            if ($cost) {
-                $html .= '<span class="eed-cost-badge">' . esc_html($cost) . '</span>';
-            }
-            
-            $html .= '</div>';
-        }
-        
-        $html .= '<div class="eed-card-body">';
-        $html .= '<div class="eed-card-date">' . esc_html($date) . '</div>';
-        $html .= '<h3 class="eed-card-title"><a href="' . get_permalink() . '">' . get_the_title() . '</a></h3>';
-        
-        if ($atts['show_excerpt'] === 'yes') {
-            $html .= '<p class="eed-card-excerpt">' . wp_trim_words(get_the_excerpt(), 18) . '</p>';
-        }
-        
-        $html .= '<div class="eed-card-footer">';
-        
-        if ($atts['show_time'] === 'yes') {
-            $html .= '<span class="eed-footer-item">🕐 ' . esc_html($time) . '</span>';
-        }
-        
-        if ($atts['show_venue'] === 'yes' && $venue) {
-            $location = $venue . ($city ? ', ' . $city : '');
-            $html .= '<span class="eed-footer-item">📍 ' . esc_html($location) . '</span>';
-        }
-        
-        $html .= '</div></div></div>';
-        
-        return $html;
-    }
-    
-    private function render_calendar_view($events, $atts) {
-        $events_by_date = array();
-        
-        while ($events->have_posts()) {
-            $events->the_post();
-            $event_id = get_the_ID();
-            $start_date = tribe_get_start_date($event_id, false, 'Y-m-d');
-            
-            if (!isset($events_by_date[$start_date])) {
-                $events_by_date[$start_date] = array();
-            }
-            
-            $events_by_date[$start_date][] = array(
-                'id' => $event_id,
-                'title' => get_the_title(),
-                'time' => tribe_get_start_date($event_id, false, 'g:i A'),
-                'url' => get_permalink()
-            );
-        }
-        
-        $month_timestamp = strtotime($atts['month'] . '-01');
-        $month_name = date('F Y', $month_timestamp);
-        $first_day = date('w', $month_timestamp);
-        $days_in_month = date('t', $month_timestamp);
-        
-        $prev_month = date('Y-m', strtotime('-1 month', $month_timestamp));
-        $next_month = date('Y-m', strtotime('+1 month', $month_timestamp));
-        
-        $current_url = strtok($_SERVER['REQUEST_URI'], '?');
-        
-        $html = '<div class="eed-calendar-view">';
-        
-        $html .= '<div class="eed-calendar-header">';
-        $html .= '<button class="eed-calendar-nav" onclick="window.location.href=\'' . esc_url($current_url . '?month=' . $prev_month) . '\'">‹ Prev</button>';
-        $html .= '<h2 class="eed-calendar-month">' . esc_html($month_name) . '</h2>';
-        $html .= '<button class="eed-calendar-nav" onclick="window.location.href=\'' . esc_url($current_url . '?month=' . $next_month) . '\'">Next ›</button>';
-        $html .= '</div>';
-        
-        $html .= '<div class="eed-calendar-grid">';
-        
-        $day_names = array('Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat');
-        foreach ($day_names as $day) {
-            $html .= '<div class="eed-calendar-day-name">' . esc_html($day) . '</div>';
-        }
-        
-        for ($i = 0; $i < $first_day; $i++) {
-            $html .= '<div class="eed-calendar-cell eed-calendar-empty"></div>';
-        }
-        
-        for ($day = 1; $day <= $days_in_month; $day++) {
-            $current_date = date('Y-m-d', strtotime($atts['month'] . '-' . str_pad($day, 2, '0', STR_PAD_LEFT)));
-            $is_today = ($current_date === date('Y-m-d'));
-            $has_events = isset($events_by_date[$current_date]);
-            
-            $cell_class = 'eed-calendar-cell';
-            if ($is_today) $cell_class .= ' eed-calendar-today';
-            if ($has_events) $cell_class .= ' eed-calendar-has-events';
-            
-            $html .= '<div class="' . $cell_class . '">';
-            $html .= '<div class="eed-calendar-date">' . $day . '</div>';
-            
-            if ($has_events) {
-                $html .= '<div class="eed-calendar-events">';
-                foreach ($events_by_date[$current_date] as $event) {
-                    $html .= '<a href="' . esc_url($event['url']) . '" class="eed-calendar-event">';
-                    $html .= '<span class="eed-calendar-event-time">' . esc_html($event['time']) . '</span> ';
-                    $html .= '<span class="eed-calendar-event-title">' . esc_html($event['title']) . '</span>';
-                    $html .= '</a>';
-                }
-                $html .= '</div>';
-            }
-            
-            $html .= '</div>';
-        }
-        
-        $html .= '</div></div>';
-        
-        return $html;
-    }
+/* Grid View */
+.eed-view-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 25px;
 }
 
-new EnhancedEventsDisplay();
+.eed-event-grid {
+    background: #ffffff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.eed-event-grid:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.12);
+}
+
+.eed-thumbnail img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    display: block;
+}
+
+.eed-content {
+    padding: 20px;
+}
+
+.eed-date-badge {
+    display: inline-block;
+    background: #667eea;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.eed-title {
+    margin: 0 0 12px;
+    font-size: 20px;
+    line-height: 1.4;
+}
+
+.eed-title a {
+    color: #2d3748;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.eed-title a:hover {
+    color: #667eea;
+}
+
+.eed-time, .eed-venue {
+    font-size: 14px;
+    color: #718096;
+    margin-bottom: 8px;
+}
+
+.eed-excerpt {
+    color: #4a5568;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 15px 0;
+}
+
+.eed-button {
+    display: inline-block;
+    background: #667eea;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.2s;
+    margin-top: 10px;
+}
+
+.eed-button:hover {
+    background: #5568d3;
+}
+
+/* List View */
+.eed-view-list .eed-event-list {
+    display: flex;
+    gap: 20px;
+    background: white;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+    transition: box-shadow 0.2s;
+}
+
+.eed-view-list .eed-event-list:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.eed-list-thumbnail img {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.eed-list-content {
+    flex: 1;
+}
+
+.eed-meta {
+    color: #718096;
+    font-size: 14px;
+    margin: 8px 0 12px;
+}
+
+/* Minimal View */
+.eed-view-minimal .eed-event-minimal {
+    border-bottom: 1px solid #e2e8f0;
+    padding: 15px 0;
+}
+
+.eed-minimal-link {
+    display: grid;
+    grid-template-columns: 120px 1fr auto;
+    gap: 15px;
+    align-items: center;
+    text-decoration: none;
+    color: #2d3748;
+    transition: background 0.2s;
+    padding: 10px;
+    border-radius: 6px;
+}
+
+.eed-minimal-link:hover {
+    background: #f7fafc;
+}
+
+.eed-minimal-date {
+    color: #667eea;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.eed-minimal-title {
+    font-weight: 600;
+    font-size: 16px;
+}
+
+.eed-minimal-venue {
+    color: #718096;
+    font-size: 14px;
+}
+
+/* Card View */
+.eed-view-card {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 30px;
+}
+
+.eed-event-card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.eed-event-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+}
+
+.eed-card-image {
+    position: relative;
+    overflow: hidden;
+}
+
+.eed-card-image img {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+    transition: transform 0.3s;
+}
+
+.eed-event-card:hover .eed-card-image img {
+    transform: scale(1.05);
+}
+
+.eed-cost-badge {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: #48bb78;
+    color: white;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.eed-card-body {
+    padding: 25px;
+}
+
+.eed-card-date {
+    color: #667eea;
+    font-weight: 700;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+}
+
+.eed-card-title {
+    margin: 0 0 12px;
+    font-size: 22px;
+    line-height: 1.3;
+}
+
+.eed-card-excerpt {
+    color: #4a5568;
+    line-height: 1.6;
+    margin: 0 0 20px;
+}
+
+.eed-card-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.eed-footer-item {
+    font-size: 13px;
+    color: #718096;
+}
+
+/* Calendar View */
+.eed-calendar-view {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+    overflow-x: auto;
+}
+
+.eed-calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.eed-calendar-month {
+    font-size: 24px;
+    font-weight: 700;
+    color: #2d3748;
+    margin: 0;
+}
+
+.eed-calendar-nav {
+    background: #667eea;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.eed-calendar-nav:hover {
+    background: #5568d3;
+}
+
+.eed-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 1px;
+    background: #e2e8f0;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.eed-calendar-day-name {
+    background: #f7fafc;
+    padding: 12px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 13px;
+    color: #4a5568;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.eed-calendar-cell {
+    background: white;
+    min-height: 120px;
+    max-height: 120px;
+    padding: 8px;
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+}
+
+.eed-calendar-empty {
+    background: #f7fafc;
+}
+
+.eed-calendar-date {
+    font-weight: 700;
+    font-size: 13px;
+    color: #2d3748;
+    margin-bottom: 6px;
+}
+
+.eed-calendar-today {
+    background: #ebf4ff;
+}
+
+.eed-calendar-today .eed-calendar-date {
+    color: #667eea;
+    background: #667eea;
+    color: white;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.eed-calendar-has-events {
+    background: #fefcf9;
+}
+
+.eed-calendar-events {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    overflow-y: auto;
+    max-height: 85px;
+}
+
+.eed-calendar-event {
+    display: block;
+    background: #667eea;
+    color: white;
+    padding: 4px 6px;
+    border-radius: 3px;
+    font-size: 9px;
+    text-decoration: none;
+    transition: background 0.2s;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: 1.3;
+}
+
+.eed-calendar-event:hover {
+    background: #5568d3;
+}
+
+.eed-calendar-event-time {
+    font-weight: 700;
+    margin-right: 3px;
+    font-size: 9px;
+}
+
+.eed-calendar-event-title {
+    font-weight: 400;
+    font-size: 9px;
+}
+
+/* No events message */
+.no-events {
+    text-align: center;
+    padding: 40px;
+    color: #718096;
+    font-size: 16px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .eed-view-grid, .eed-view-card {
+        grid-template-columns: 1fr;
+    }
+    
+    .eed-minimal-link {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+    
+    .eed-calendar-view {
+        padding: 10px;
+    }
+    
+    .eed-calendar-header {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .eed-calendar-cell {
+        min-height: 80px;
+        padding: 4px;
+    }
+    
+    .eed-calendar-day-name {
+        padding: 8px 4px;
+        font-size: 11px;
+    }
+    
+    .eed-calendar-event {
+        font-size: 9px;
+        padding: 4px 6px;
+    }
+    
+    .eed-calendar-date {
+        font-size: 12px;
+    }
+}
